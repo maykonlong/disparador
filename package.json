@@ -1,0 +1,16 @@
+{
+  "name": "disparador-curl",
+  "version": "1.0.0",
+  "description": "Disparador de requests Curl com controle de frequência, fila assíncrona e fila de retentativas.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
+    "@grpc/proto-loader": "^0.8.1",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "mqtt": "^5.15.2"
+  }
+}

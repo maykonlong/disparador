@@ -1,0 +1,36 @@
+{
+  "server": {
+    "port": 3000,
+    "host": "127.0.0.1"
+  },
+  "http": {
+    "timeout": 10000,
+    "maxRedirects": 5,
+    "sslVerify": true,
+    "userAgent": "Postman-Dispatcher/4.0"
+  },
+  "proxy": {
+    "http": "",
+    "https": "",
+    "socks": "",
+    "auth": ""
+  },
+  "loadTest": {
+    "maxConcurrency": 200,
+    "maxRetries": 3,
+    "retryDelay": 1000
+  },
+  "ui": {
+    "theme": "dark",
+    "fontSize": "medium",
+    "sidebarWidth": 280,
+    "autoSaveInterval": 5000
+  },
+  "ai": {
+    "provider": "openai",
+    "apiKey": "",
+    "model": "gpt-4o-mini",
+    "maxTokens": 4096,
+    "baseUrl": ""
+  }
+}

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Postman Dispatcher — API Testing & Load Runner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>⚡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="glass-bg"></div>
+
+  <!-- ============================================================
+       MODAL: Code Snippets
+       ============================================================ -->
+  <div id="modalCodeSnippets" class="modal-overlay hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2>Code Snippets</h2>
+        <button class="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body flex-column" style="gap: 12px;">
+        <select id="codeSnippetLang" class="text-input" style="width: 200px;">
+          <option value="curl">cURL</option>
+          <option value="node-axios">NodeJS (Axios)</option>
+          <option value="python-requests">Python (Requests)</option>
+        </select>
+        <pre id="codeSnippetPre" class="text-input" style="flex-grow: 1; min-height: 300px; font-family: var(--font-mono); overflow-y: auto; background: var(--bg-input); margin: 0; height: auto;"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-close-modal">Fechar</button>
+        <button id="btnCopySnippet" class="btn btn-primary">Copiar Código</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: Save Request
+       ============================================================ -->
+  <div id="modalSaveRequest" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>Salvar Chamada</h2>
+        <button class="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group margin-bottom-12">
+          <label>Nome da Chamada</label>
+          <input type="text" id="saveReqName" class="text-input" placeholder="Ex: Autenticação BaaS" style="width: 100%;">
+        </div>
+        <div class="form-group">
+          <label>Salvar em (Coleção/Pasta)</label>
+          <input type="text" id="saveReqFolder" class="text-input" placeholder="Ex: Auth API" style="width: 100%;">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-close-modal">Cancelar</button>
+        <button id="btnConfirmSaveReq" class="btn btn-primary">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="contextMenu" class="context-menu hidden"></div>
+
+  <!-- Shutdown Overlay -->
+  <div id="shutdownOverlay" class="shutdown-overlay hidden">
+    <div class="shutdown-dialog">
+      <h2>Servidor Desconectado</h2>
+      <p>O processo Node.js do servidor foi desligado com sucesso.</p>
+      <p class="warning-text">Para utilizar o disparador novamente, execute o script <code>iniciar.bat</code>.</p>
+      <div class="shutdown-icon">🔴</div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APP LAYOUT: 3 Columns
+       ============================================================ -->
+  <div class="app-layout">
+
+    <!-- ========== LEFT SIDEBAR: Collections ========== -->
+    <aside id="left-sidebar" class="sidebar">
+      <div class="workspace-selector">
+        <span style="color: var(--text-muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">WS:</span>
+        <select id="workspaceSelect" class="text-input" style="flex-grow: 1; padding: 4px 8px; font-size: 0.82rem; font-weight: 600; height: 28px;">
+          <option value="default">My Workspace</option>
+        </select>
+        <button id="btnNewWorkspace" class="btn-icon" title="Novo Workspace" style="background: transparent; color: var(--text-secondary); border: none; font-size: 1rem; cursor: pointer;">+</button>
+      </div>
+
+      <div class="sidebar-header flex-between">
+        <h2>Coleções</h2>
+        <button id="btnNewFolderRoot" class="btn-icon" title="Nova Pasta" style="background: transparent; color: var(--text-secondary); border: none; font-size: 1rem; cursor: pointer;">+</button>
+      </div>
+
+      <div class="sidebar-content" id="collectionsList">
+        <div class="sidebar-empty">Carregando...</div>
+      </div>
+    </aside>
+
+    <!-- Resizer Left -->
+    <div class="resizer resizer-x" id="resizer-left"></div>
+
+    <!-- ========== CENTER: Header + Workspace ========== -->
+    <div class="app-container">
+
+      <!-- Header Bar -->
+      <header class="app-header">
+        <div class="header-logo">
+          <button id="btnToggleLeft" class="btn-icon" style="background: transparent; color: var(--text-secondary); border: none; font-size: 1.2rem; cursor: pointer;" title="Ocultar/Mostrar Coleções">☰</button>
+          <span class="logo-icon">⚡</span>
+          <div>
+            <h1>Postman Dispatcher</h1>
+            <p class="subtitle">API Testing & Load Runner</p>
+          </div>
+        </div>
+        <div class="header-controls">
+          <input type="file" id="postmanImportFile" accept=".json" style="display:none;">
+          <button id="btnToggleTheme" class="btn btn-secondary btn-sm" title="Alternar tema">🌓 Tema</button>
+          <button id="btnExportOpenAPI" class="btn btn-secondary btn-sm" title="Exportar OpenAPI">📄 OpenAPI</button>
+          <button id="btnExportWorkspace" class="btn btn-secondary btn-sm" title="Exportar Workspace">📤 Export</button>
+          <input type="file" id="workspaceImportFile" accept=".json" style="display:none;">
+          <button id="btnImportWorkspace" class="btn btn-secondary btn-sm" title="Importar Workspace">📥 Import</button>
+          <button id="btnImportPostman" class="btn btn-secondary btn-sm">Importar JSON</button>
+          <div class="status-badge" id="statusBadge">
+            <span class="status-dot"></span>
+            <span class="status-text" id="statusText">Aguardando...</span>
+          </div>
+          <button id="btnShutdown" class="btn btn-danger btn-sm" title="Desligar o servidor">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+            Desligar
+          </button>
+          <button id="btnToggleRight" class="btn-icon" style="background: transparent; color: var(--text-secondary); border: none; font-size: 1.2rem; cursor: pointer;" title="Ocultar/Mostrar Variáveis">☰</button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="postman-workspace">
+
+        <!-- Cookie Manager Bar -->
+        <div class="cookie-bar" id="cookieBar" style="display:none;">
+          <span style="font-weight:600;">🍪 Cookies</span>
+          <span class="cookie-status" id="cookieStatus">Nenhum cookie capturado</span>
+          <span class="cookie-count" id="cookieCount">0</span>
+          <span style="flex-grow:1;"></span>
+          <button id="btnClearCookies" class="btn btn-secondary btn-sm" style="font-size:0.65rem;">Limpar</button>
+          <button id="btnToggleCookies" class="btn btn-sm" style="font-size:0.65rem; background: hsla(42,100%,52%,0.15); color: var(--color-warning); border: 1px solid hsla(42,100%,52%,0.3);">Cookies Ativos</button>
+        </div>
+
+        <!-- URL Bar -->
+        <section class="request-address-bar">
+          <div class="address-input-group">
+            <select id="manualMethod" class="method-select">
+              <option value="GET">GET</option>
+              <option value="POST" selected>POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+              <option value="PATCH">PATCH</option>
+              <option value="OPTIONS">OPTIONS</option>
+            </select>
+            <input type="text" id="manualUrl" class="url-input" placeholder="Insira a URL do endpoint (https://api.exemplo.com/endpoint)">
+          </div>
+          <div class="address-actions">
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <select id="executionMode" class="text-input" style="width: auto; padding: 5px 10px; font-size: 0.78rem; font-weight: 700; height: 40px;">
+                <option value="unit">Chamada Unitária</option>
+                <option value="load">Disparador de Carga</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 2px;">
+              <button class="btn btn-secondary" id="btnSaveRequest" style="border-radius: 6px 0 0 6px; height: 40px;">Salvar</button>
+              <button class="btn btn-secondary" id="btnSaveAsRequest" style="border-radius: 0 6px 6px 0; padding: 8px; height: 40px;" title="Salvar Como...">▼</button>
+            </div>
+            <button id="btnStart" class="btn btn-success btn-send">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              Enviar
+            </button>
+            <button id="btnStop" class="btn btn-warning btn-stop" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              Parar
+            </button>
+          </div>
+        </section>
+
+        <!-- Config Tabs (Top Half) -->
+        <section class="request-config-pane" id="main-top-section">
+          <div class="config-tabs-nav">
+            <button class="config-tab-btn" data-config-tab="params-tab">Params</button>
+            <button class="config-tab-btn" data-config-tab="auth-tab">Authorization</button>
+            <button class="config-tab-btn active" data-config-tab="headers-tab">Headers</button>
+            <button class="config-tab-btn" data-config-tab="body-tab">Body</button>
+            <button class="config-tab-btn" data-config-tab="pre-script-tab">Pre-request Script</button>
+            <button class="config-tab-btn" data-config-tab="post-script-tab">Tests</button>
+            <button class="config-tab-btn" data-config-tab="grpc-tab">gRPC</button>
+            <button class="config-tab-btn" data-config-tab="mqtt-tab">MQTT</button>
+            <button class="config-tab-btn" data-config-tab="websocket-tab">WebSocket</button>
+            <button class="config-tab-btn" data-config-tab="graphql-tab">GraphQL</button>
+            <button class="config-tab-btn" data-config-tab="mock-tab">Mock Server</button>
+            <button class="config-tab-btn" data-config-tab="curl-tab">Importar Curl</button>
+            <button class="config-tab-btn hidden" data-config-tab="scheduling-tab" id="tabScheduling">Frequência &amp; Duração</button>
+            <button id="btnCodeSnippets" class="btn btn-secondary btn-sm" style="margin-left: auto; font-weight: 700; border: 1px solid hsla(224, 100%, 65%, 0.3); color: var(--color-primary);">
+              &lt;/&gt; Code
+            </button>
+          </div>
+
+          <div class="config-tabs-content">
+            <!-- Params -->
+            <div id="params-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-12">
+                <span class="section-desc">Query Parameters da URL (ex: ?id=123)</span>
+                <button type="button" id="btnAddParam" class="btn btn-secondary btn-sm">+ Add Param</button>
+              </div>
+              <div id="paramsContainer" class="headers-grid-container"></div>
+            </div>
+
+            <!-- Auth -->
+            <div id="auth-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-12">
+                <span class="section-desc">Autorização da requisição</span>
+              </div>
+              <div style="display: flex; gap: 20px;">
+                <div style="width: 220px;">
+                  <label class="margin-bottom-8" style="display:block; color: var(--text-secondary); font-size: 0.8rem;">Type</label>
+                  <select id="authType" class="text-input" style="width: 100%;">
+                    <option value="none">No Auth</option>
+                    <option value="bearer">Bearer Token</option>
+                    <option value="basic">Basic Auth</option>
+                  </select>
+                </div>
+                <div id="authConfigArea" style="flex-grow: 1; border-left: 1px solid var(--border-color); padding-left: 20px;">
+                  <div id="auth-none-pane">
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">This request does not use any authorization.</p>
+                  </div>
+                  <div id="auth-bearer-pane" class="hidden flex-column">
+                    <label class="margin-bottom-8" style="color: var(--text-secondary); font-size: 0.8rem;">Token</label>
+                    <input type="text" id="authBearerToken" class="text-input" placeholder="Token value">
+                  </div>
+                  <div id="auth-basic-pane" class="hidden flex-column">
+                    <label class="margin-bottom-8" style="color: var(--text-secondary); font-size: 0.8rem;">Username</label>
+                    <input type="text" id="authBasicUser" class="text-input margin-bottom-12" placeholder="Username">
+                    <label class="margin-bottom-8" style="color: var(--text-secondary); font-size: 0.8rem;">Password</label>
+                    <input type="password" id="authBasicPass" class="text-input" placeholder="Password">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Headers -->
+            <div id="headers-tab" class="config-content">
+              <div class="flex-between align-center margin-bottom-12">
+                <span class="section-desc">Cabeçalhos da requisição. <span class="vars-badge">Templates {{var}} suportados</span></span>
+                <button type="button" id="btnAddHeader" class="btn btn-secondary btn-sm">+ Add Header</button>
+              </div>
+              <div id="headersContainer" class="headers-grid-container"></div>
+            </div>
+
+            <!-- Body -->
+            <div id="body-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-8">
+                <span class="section-desc">Corpo da requisição. <span class="vars-badge">Templates {{var}} suportados</span></span>
+                <select id="bodyType" class="text-input" style="width: auto; height: 28px; font-size: 0.72rem; padding: 2px 8px;">
+                  <option value="raw">Raw (JSON/Text)</option>
+                  <option value="form-data">Multipart Form-Data</option>
+                </select>
+              </div>
+              <div id="bodyRawContainer">
+                <textarea id="manualBody" placeholder='{"uuid": "{{req_uuid}}", "timestamp": "{{req_ts}}"}' spellcheck="false" class="body-textarea"></textarea>
+              </div>
+              <div id="bodyFormDataContainer" class="hidden">
+                <div class="flex-between align-center margin-bottom-6">
+                  <span style="font-size: 0.72rem; color: var(--text-muted);">Campos do formulário</span>
+                  <button type="button" id="btnAddFormField" class="btn btn-secondary btn-sm">+ Add Field</button>
+                </div>
+                <div id="formDataContainer" class="headers-grid-container"></div>
+                <div style="margin-top: 8px; padding: 8px; background: hsla(42,100%,52%,0.06); border-radius: 6px; border: 1px dashed hsla(42,100%,52%,0.2);">
+                  <span style="font-size: 0.68rem; color: var(--text-warning);">⚠️ Campos de arquivo serão enviados como string (base64). Para upload binário real, use o envio direto.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pre-request Script -->
+            <div id="pre-script-tab" class="config-content hidden">
+              <div class="margin-bottom-8">
+                <span class="section-desc">Script executado em Node VM antes de enviar a requisição.</span>
+              </div>
+              <div class="script-description margin-bottom-8">
+                Defina variáveis compartilhadas: <code>pm.variables.set("chave", valor)</code> ou use criptografia <code>CryptoJS.SHA256(msg)</code>.
+              </div>
+              <div class="snippet-bar" style="display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                <span style="font-size: 0.7rem; color: var(--text-muted); padding: 4px 0;">Snippets:</span>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="uuid">UUID</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="timestamp">Timestamp</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="hmac256">HMAC-SHA256</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="cpf">CPF</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="cnpj">CNPJ</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="basicAuth">Basic Auth Header</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="randomInt">Random Int</button>
+                <button class="btn btn-secondary btn-sm snippet-btn" data-snippet="dateIso">ISO Date</button>
+              </div>
+              <textarea id="preScript" placeholder="// Exemplo:&#10;const hash = CryptoJS.HmacSHA256('payload', 'secret').toString();&#10;pm.variables.set('auth_hash', hash);&#10;pm.log('Assinatura criada: ' + hash);" spellcheck="false" class="script-textarea"></textarea>
+            </div>
+
+            <!-- Tests -->
+            <div id="post-script-tab" class="config-content hidden">
+              <div class="margin-bottom-8">
+                <span class="section-desc">Script executado em Node VM assim que a resposta retornar.</span>
+              </div>
+              <div class="script-description margin-bottom-8">
+                Efetue asserções: <code>pm.test("Status 200", () => pm.response.to.have.status(200))</code> ou exiba logs <code>pm.log(msg)</code>.
+              </div>
+              <textarea id="postScript" placeholder="// Exemplo:&#10;pm.test('Status deve ser 200 OK', function() {&#10;  pm.response.to.have.status(200);&#10;});&#10;&#10;pm.test('Estrutura de resposta correta', function() {&#10;  const json = pm.response.json();&#10;  pm.expect(json).to.have.property('id');&#10;});" spellcheck="false" class="script-textarea"></textarea>
+            </div>
+
+            <!-- gRPC -->
+            <div id="grpc-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-8">
+                <span class="section-desc">gRPC Client — envie chamadas unary via proto inline.</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-secondary);">URL</label>
+                  <input type="text" id="grpcUrl" class="text-input" placeholder="localhost:50051" style="width:100%; font-size:0.78rem;">
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-secondary);">Serviço</label>
+                  <input type="text" id="grpcService" class="text-input" placeholder="MyService" style="width:100%; font-size:0.78rem;">
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-secondary);">Método</label>
+                  <input type="text" id="grpcMethod" class="text-input" placeholder="MyMethod" style="width:100%; font-size:0.78rem;">
+                </div>
+              </div>
+              <textarea id="grpcProto" placeholder="syntax = "proto3";&#10;service Greeter {&#10;  rpc SayHello (HelloRequest) returns (HelloReply);&#10;}&#10;message HelloRequest { string name = 1; }&#10;message HelloReply { string message = 1; }" spellcheck="false" class="body-textarea" style="height: 100px; font-family: var(--font-mono); font-size:0.72rem;"></textarea>
+              <textarea id="grpcPayload" placeholder='{"name": "world"}' spellcheck="false" class="body-textarea" style="height: 50px; font-family: var(--font-mono); font-size:0.72rem; margin-top: 6px;"></textarea>
+              <button id="btnSendGrpc" class="btn btn-primary btn-sm" style="margin-top:8px;">Send gRPC</button>
+            </div>
+
+            <!-- MQTT -->
+            <div id="mqtt-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-8">
+                <span class="section-desc">MQTT Client — publique e assine tópicos.</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-secondary);">Broker</label>
+                  <input type="text" id="mqttBroker" class="text-input" placeholder="mqtt://test.mosquitto.org" style="width:100%; font-size:0.78rem;">
+                </div>
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-secondary);">Tópico</label>
+                  <input type="text" id="mqttTopic" class="text-input" placeholder="test/topic" style="width:100%; font-size:0.78rem;">
+                </div>
+                <div style="display:flex; align-items:flex-end; gap:6px;">
+                  <button id="btnMqttPublish" class="btn btn-success btn-sm">Publicar</button>
+                  <button id="btnMqttSubscribe" class="btn btn-primary btn-sm">Assinar</button>
+                </div>
+              </div>
+              <textarea id="mqttMessage" placeholder="Mensagem para publicar..." class="body-textarea" style="height: 50px; font-family: var(--font-mono); font-size:0.72rem;"></textarea>
+              <textarea id="mqttLog" readonly class="body-textarea" style="height: 100px; font-family: var(--font-mono); font-size:0.72rem; background:#000; color:#c3e88d; margin-top: 6px;" placeholder="Log MQTT..."></textarea>
+            </div>
+
+            <!-- WebSocket -->
+            <div id="websocket-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-8">
+                <span class="section-desc">WebSocket Client — conecte e envie mensagens.</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
+                <div>
+                  <label style="font-size:0.72rem; color:var(--text-secondary);">URL</label>
+                  <input type="text" id="wsUrl" class="text-input" placeholder="ws://localhost:3001" style="width:100%; font-size:0.78rem;">
+                </div>
+                <div style="display:flex; align-items:flex-end; gap:6px;">
+                  <button id="btnWsConnect" class="btn btn-success btn-sm">Conectar</button>
+                  <button id="btnWsDisconnect" class="btn btn-danger btn-sm" disabled>Desconectar</button>
+                </div>
+              </div>
+              <textarea id="wsLog" readonly class="body-textarea" style="height: 100px; font-family: var(--font-mono); font-size:0.72rem; background:#000; color:#c3e88d;" placeholder="Log de mensagens WebSocket..."></textarea>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <input type="text" id="wsMessage" class="text-input" placeholder="Digite uma mensagem..." style="flex-grow:1; font-size:0.78rem;">
+                <button id="btnWsSend" class="btn btn-primary btn-sm" disabled>Enviar</button>
+              </div>
+            </div>
+
+            <!-- GraphQL -->
+            <div id="graphql-tab" class="config-content hidden">
+              <div class="flex-between align-center margin-bottom-8">
+                <span class="section-desc">GraphQL Query <span class="vars-badge">Templates {{var}} suportados</span></span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
+                <div>
+                  <label style="font-size: 0.72rem; color: var(--text-secondary);">Endpoint</label>
+                  <input type="text" id="graphqlEndpoint" class="text-input" placeholder="/graphql ou https://..." style="width: 100%; font-size: 0.78rem;">
+                </div>
+                <div>
+                  <label style="font-size: 0.72rem; color: var(--text-secondary);">Variables (JSON)</label>
+                  <input type="text" id="graphqlVariables" class="text-input" placeholder='{"id": 1}' style="width: 100%; font-size: 0.78rem; font-family: var(--font-mono);">
+                </div>
+              </div>
+              <textarea id="graphqlQuery" placeholder="query {\n  __typename\n}" spellcheck="false" class="body-textarea" style="height: 160px; font-family: var(--font-mono);"></textarea>
+              <div style="margin-top: 10px; display: flex; gap: 6px;">
+                <button id="btnIntrospect" class="btn btn-secondary btn-sm">Introspect Schema</button>
+                <button id="btnSendGraphQL" class="btn btn-primary btn-sm">Send GraphQL</button>
+              </div>
+            </div>
+
+            <!-- Mock Server -->
+            <div id="mock-tab" class="config-content hidden">
+              <div class="margin-bottom-8">
+                <span class="section-desc">Ative o Mock Server para forjar uma resposta sem bater na API real. Acesse via: <code>/api/mock/{workspaceId} + path</code></span>
+              </div>
+              <div class="flex-column" style="gap: 10px;">
+                <div class="checkbox-group" style="padding: 8px; background: hsla(145, 80%, 42%, 0.08); border-radius: 6px; border: 1px solid var(--color-success);">
+                  <input type="checkbox" id="mockEnabled">
+                  <label for="mockEnabled" style="color: var(--color-success); font-weight: bold;">Ativar Mock para esta Rota</label>
+                </div>
+                <div class="form-group" style="width: 180px;">
+                  <label for="mockStatus">Status Code HTTP</label>
+                  <input type="number" id="mockStatus" class="text-input" placeholder="200" value="200">
+                </div>
+                <div class="form-group flex-grow">
+                  <label for="mockBody">Corpo da Resposta (Mock Body)</label>
+                  <textarea id="mockBody" placeholder='{"mensagem": "Isso é um mock!", "sucesso": true}' spellcheck="false" class="body-textarea" style="min-height: 160px;"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Curl Import -->
+            <div id="curl-tab" class="config-content hidden">
+              <div class="margin-bottom-8">
+                <span class="section-desc">Cole um comando Curl. Ele preencherá automaticamente as abas acima.</span>
+              </div>
+              <textarea id="curlInput" placeholder="Cole o comando curl aqui...&#10;Exemplo: curl -X POST 'https://api.exemplo.com' -H 'Content-Type: application/json' -d '{&quot;id&quot;: 1}'" spellcheck="false" class="curl-textarea"></textarea>
+              <div id="curlPreview" class="curl-preview hidden">
+                <div class="preview-title">Detecção do Comando</div>
+                <div class="preview-grid">
+                  <div class="preview-item">
+                    <span class="label">Método:</span>
+                    <span id="previewMethod" class="value badge-method">POST</span>
+                  </div>
+                  <div class="preview-item">
+                    <span class="label">SSL Bypass (-k):</span>
+                    <span id="previewSSL" class="value badge-ssl">Não</span>
+                  </div>
+                  <div class="preview-item col-span-2">
+                    <span class="label">Endpoint URL:</span>
+                    <span id="previewUrl" class="value truncate">Nenhuma URL</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scheduling -->
+            <div id="scheduling-tab" class="config-content hidden">
+              <div class="margin-bottom-12">
+                <span class="section-desc">Configuração do limitador de carga e frequência das requisições.</span>
+              </div>
+              <div class="config-grid">
+                <div class="form-group">
+                  <label for="durationValue">Duração Total</label>
+                  <div class="input-unit-group">
+                    <input type="number" id="durationValue" value="5" min="1" step="any">
+                    <select id="durationUnit">
+                      <option value="seconds">Segundos</option>
+                      <option value="minutes" selected>Minutos</option>
+                      <option value="hours">Horas</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="rateValue">Vazão (Frequência)</label>
+                  <div class="input-unit-group">
+                    <input type="number" id="rateValue" value="30" min="1">
+                    <span class="input-separator">por</span>
+                    <select id="rateUnit">
+                      <option value="second" selected>Segundo</option>
+                      <option value="minute">Minuto</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="checkbox-group margin-top-12">
+                <input type="checkbox" id="manualInsecure">
+                <label for="manualInsecure">Desativar verificação de certificado SSL (insecure / -k)</label>
+              </div>
+              <div class="checkbox-group margin-top-12">
+                <input type="checkbox" id="followRedirects" checked>
+                <label for="followRedirects">Automatically follow redirects</label>
+                <span style="font-size:0.65rem;color:var(--text-muted);margin-left:4px;">(Postman-style: ON)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Resizer Mid (Vertical) -->
+        <div class="resizer resizer-y" id="resizer-mid"></div>
+
+        <!-- Bottom: Response Area -->
+        <section class="main-bottom" id="main-bottom-section">
+
+          <!-- LOAD TEST RESPONSE -->
+          <div id="loadResponseContainer" style="display: flex; flex-direction: column; width: 100%; height: 100%;">
+            <div class="terminal-panel">
+              <div class="response-header flex-between align-center">
+                <div class="response-tabs-nav">
+                  <button class="response-tab-btn active" data-response-tab="metrics-panel">Métricas</button>
+                  <button class="response-tab-btn" data-response-tab="chart-panel">Rendimento (Gráfico)</button>
+                  <button class="response-tab-btn" data-response-tab="logs-panel">Terminal Logs</button>
+                </div>
+                <div class="response-actions-group" id="logsActionGroup" style="display:none;">
+                  <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">Todos</button>
+                    <button class="filter-tab" data-filter="primary">Envio</button>
+                    <button class="filter-tab" data-filter="retry">Retentativa</button>
+                    <button class="filter-tab" data-filter="system">Sistema</button>
+                  </div>
+                  <button id="btnClearConsole" class="btn btn-secondary btn-sm">Limpar</button>
+                </div>
+              </div>
+
+              <div class="response-tabs-content flex-grow flex-column">
+                <!-- Metrics -->
+                <div id="metrics-panel" class="response-content">
+                  <div class="metrics-grid">
+                    <div class="metric-card">
+                      <div class="metric-info">
+                        <span class="metric-title">Enviadas</span>
+                        <h3 class="metric-value" id="metricTotal">0</h3>
+                      </div>
+                      <div class="metric-icon">✈️</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-info">
+                        <span class="metric-title">Sucessos (2xx)</span>
+                        <h3 class="metric-value text-success" id="metricSuccess">0</h3>
+                      </div>
+                      <div class="metric-icon">✔️</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-info">
+                        <span class="metric-title">Falhas Finais</span>
+                        <h3 class="metric-value text-danger" id="metricFailed">0</h3>
+                      </div>
+                      <div class="metric-icon">❌</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-info">
+                        <span class="metric-title">Retentativas</span>
+                        <h3 class="metric-value text-warning" id="metricRetries">0</h3>
+                      </div>
+                      <div class="metric-icon">🔄</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-info">
+                        <span class="metric-title">Fila de Envio</span>
+                        <h3 class="metric-value" id="metricPending">0</h3>
+                      </div>
+                      <div class="metric-icon">📥</div>
+                    </div>
+                    <div class="metric-card">
+                      <div class="metric-info">
+                        <span class="metric-title">Fila de Erros</span>
+                        <h3 class="metric-value" id="metricRetryQueue">0</h3>
+                      </div>
+                      <div class="metric-icon">⚠️</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Charts -->
+                <div id="chart-panel" class="response-content hidden flex-grow">
+                  <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                  </div>
+                </div>
+
+                <!-- Logs -->
+                <div id="logs-panel" class="response-content hidden flex-grow flex-column">
+                  <div class="console-output flex-grow" id="consoleOutput">
+                    <div class="console-placeholder">Aguardando início do processo para exibir logs...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UNITARY RESPONSE -->
+          <div id="unitaryResponseContainer" class="response-panel" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+            <div class="flex-between align-center" style="border-bottom: 1px solid var(--border-color); padding: 8px 16px; flex-shrink: 0; background: var(--bg-surface);">
+              <div class="config-tabs-nav" style="border: none; padding: 0;">
+                <button class="config-tab-btn active" data-unit-tab="unit-body">Body</button>
+                <button class="config-tab-btn" data-unit-tab="unit-headers">Headers</button>
+                <button class="config-tab-btn" data-unit-tab="unit-console">Console</button>
+                <button class="config-tab-btn" data-unit-tab="unit-timeline" id="tabTimeline" style="display:none;">Timeline</button>
+              </div>
+              <div class="unit-metrics" style="display: flex; gap: 14px; font-size: 0.82rem; font-family: var(--font-mono);">
+                <div>Status: <span id="unitStatus" style="color: var(--color-success); font-weight: bold;">-</span></div>
+                <div>Time: <span id="unitTime" style="color: var(--color-primary); font-weight: bold;">-</span></div>
+                <div>Size: <span id="unitSize" style="color: var(--color-primary); font-weight: bold;">-</span></div>
+              </div>
+            </div>
+            
+            <!-- BODY TAB -->
+            <div id="unit-body" class="unit-content" style="flex-grow: 1; overflow: hidden; display: flex; flex-direction: column;">
+              <!-- Sub-tabs for Body -->
+              <div class="response-sub-tabs" style="display: flex; gap: 16px; padding: 6px 16px; border-bottom: 1px solid var(--border-color); background: var(--bg-surface);">
+                <button class="sub-tab-btn active" data-sub-tab="body-pretty">Pretty</button>
+                <button class="sub-tab-btn" data-sub-tab="body-raw">Raw</button>
+                <button class="sub-tab-btn" data-sub-tab="body-preview">Preview</button>
+              </div>
+              <!-- Content for Body -->
+              <div style="flex-grow: 1; position: relative; overflow: hidden;">
+                <div id="body-pretty" class="sub-content active" style="width: 100%; height: 100%; overflow: auto; padding: 12px 16px; background: var(--bg-input);">
+                  <pre id="unitBodyPretty" style="margin: 0; font-family: var(--font-mono); font-size: 0.8rem; color: #a6accd;">Realize a chamada para visualizar a resposta...</pre>
+                </div>
+                <div id="body-raw" class="sub-content hidden" style="width: 100%; height: 100%; overflow: auto; padding: 12px 16px; background: var(--bg-input);">
+                  <pre id="unitBodyRaw" style="margin: 0; font-family: var(--font-mono); font-size: 0.8rem; color: #a6accd; white-space: pre-wrap; word-break: break-all;"></pre>
+                </div>
+                <div id="body-preview" class="sub-content hidden" style="width: 100%; height: 100%; overflow: hidden; background: #fff;">
+                  <iframe id="unitBodyPreview" style="width: 100%; height: 100%; border: none; background: #fff;"></iframe>
+                </div>
+              </div>
+            </div>
+            
+            <!-- HEADERS TAB -->
+            <div id="unit-headers" class="unit-content hidden" style="flex-grow: 1; overflow-y: auto; padding: 12px 16px;">
+              <pre id="unitHeadersPre" style="margin: 0; padding: 14px; background: var(--bg-input); border-radius: 8px; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-all; min-height: 100%; font-size: 0.8rem; color: #82aaff;"></pre>
+            </div>
+            
+            <!-- CONSOLE TAB -->
+            <div id="unit-console" class="unit-content hidden" style="flex-grow: 1; overflow-y: auto; padding: 12px 16px;">
+              <pre id="unitConsolePre" style="margin: 0; padding: 14px; background: #000; border-radius: 8px; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-all; min-height: 100%; font-size: 0.8rem; color: #c3e88d;"></pre>
+            </div>
+            
+            <!-- TIMELINE TAB -->
+            <div id="unit-timeline" class="unit-content hidden" style="flex-grow: 1; overflow-y: auto; padding: 16px;">
+              <div id="timelineContent" style="display: flex; flex-direction: column; gap: 4px;"></div>
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <!-- Resizer Right -->
+    <div class="resizer resizer-x" id="resizer-right"></div>
+
+    <!-- ========== RIGHT SIDEBAR: Variables ========== -->
+    <aside class="right-sidebar" id="right-sidebar">
+      <div class="sidebar-header flex-between" style="padding-bottom: 10px; border-bottom: 1px solid var(--border-color); margin-bottom: 10px;">
+        <h2>Gestão de Variáveis</h2>
+      </div>
+
+      <div class="flex-column" style="flex-grow: 1; overflow: hidden;">
+        <div class="margin-bottom-12">
+          <div class="flex-between margin-bottom-8">
+            <h3 style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 600;">Ambientes</h3>
+            <button id="btnAddEnv" class="btn btn-secondary btn-sm">+ Novo</button>
+          </div>
+          <div id="envListContainer" class="flex-column" style="gap: 3px; max-height: 180px; overflow-y: auto;"></div>
+        </div>
+
+        <div class="flex-column flex-grow" style="border-top: 1px solid var(--border-color); padding-top: 10px; overflow: hidden;">
+          <div class="flex-between margin-bottom-8">
+            <h3 id="envEditorTitle" style="font-size: 0.78rem; color: var(--text-primary); font-weight: 600;">Variáveis Globais</h3>
+            <div>
+              <button id="btnDeleteEnv" class="btn btn-danger btn-sm" style="display:none;" title="Excluir Ambiente">🗑️</button>
+            </div>
+          </div>
+          <div class="headers-grid" style="margin-bottom: 6px;">
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Chave (Key)</div>
+            <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Valor (Value)</div>
+            <div></div>
+          </div>
+          <div id="envVarsContainer" class="flex-column flex-grow" style="overflow-y: auto;"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="curl-parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
