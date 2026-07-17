@@ -1,6 +1,5 @@
 node_modules/
 disparo.log
-data/workspaces/
 *.log
 .DS_Store
 Thumbs.db

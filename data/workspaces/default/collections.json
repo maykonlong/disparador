@@ -1,0 +1,722 @@
+[
+  {
+    "id": "mwi8wy5kn",
+    "type": "folder",
+    "name": "Enviar transferência",
+    "children": []
+  },
+  {
+    "id": "cnleu5gsf",
+    "type": "folder",
+    "name": "Corner Bre-B/INVOICE",
+    "children": [
+      {
+        "id": "m2hxvuhos",
+        "type": "folder",
+        "name": "Invoice",
+        "children": [
+          {
+            "id": "nzlhoftjz",
+            "type": "folder",
+            "name": "Autorización",
+            "children": [
+              {
+                "id": "n9x6z17i1",
+                "type": "request",
+                "name": "Authorizer",
+                "config": {
+                  "method": "POST",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+                  "insecure": false,
+                  "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+                  "authType": "none",
+                  "authBearerToken": "",
+                  "authBasicUser": "",
+                  "authBasicPass": "123456",
+                  "mockEnabled": false,
+                  "mockStatus": "200",
+                  "mockBody": ""
+                }
+              }
+            ]
+          },
+          {
+            "id": "k1ld9o78j",
+            "type": "folder",
+            "name": "Cedente",
+            "children": [
+              {
+                "id": "r0zjrp6z0",
+                "type": "request",
+                "name": "Crear un nuevo cedente",
+                "config": {
+                  "method": "POST",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/assignors/",
+                  "insecure": false,
+                  "body": "{\n    \"commercial_phone\": \"{{assignor_commercial_phone}}\",\n    \"commercial_email\": \"{{assignor_commercial_email}}\",\n    \"short_description\": \"{{assignor_short_description}}\",\n    \"zip_code\": \"{{assignor_zip_code}}\",\n    \"address\": \"{{assignor_address}}\",\n    \"address_number\": \"{{assignor_address_number}}\",\n    \"address_neighborhood\": \"{{assignor_address_neighborhood}}\",\n    \"address_city\": \"{{assignor_address_city}}\",\n    \"address_state\": \"{{assignor_address_state}}\",\n    \"bank_code\": \"{{assignor_bank_code}}\",\n    \"bank_agency\": \"{{assignor_bank_agency}}\",\n    \"bank_name\": \"{{assignor_bank_name}}\",\n    \"bank_account\": \"{{assignor_bank_account}}\",\n    \"account_type\": \"{{assignor_account_type}}\",\n    \"fantasy_name\": \"{{assignor_fantasy_name}}\",\n    \"line_of_business\": \"{{assignor_line_of_business}}\",\n    \"status\": \"ACTIVO\",\n    \"corporate_name\": \"{{assignor_corporate_name}}\",\n    \"corporate_document\": \"{{assignor_corporate_document}}\",\n    //\"key\": \"58586352687\",\n    //\"key_type\": \"NRIC\",\n    \"uuid\": \"{{myNewUUID}}\"\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "// Gera um UUID versão 4\nconst uuid = require('uuid');\nconst newUuid = uuid.v4();\n\n// Define a variável de coleção \"myNewUUID\" com o UUID gerado\npm.collectionVariables.set(\"myNewUUID\", newUuid);\n\n// Helper functions for random data generation\nfunction randomDigits(length) {\n    let result = '';\n    for (let i = 0; i < length; i++) {\n        result += Math.floor(Math.random() * 10).toString();\n    }\n    return result;\n}\n\nfunction randomAlphanumeric(length) {\n    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';\n    let result = '';\n    for (let i = 0; i < length; i++) {\n        result += chars.charAt(Math.floor(Math.random() * chars.length));\n    }\n    return result;\n}\n\nfunction randomFromArray(arr) {\n    return arr[Math.floor(Math.random() * arr.length)];\n}\n\nfunction randomInt(min, max) {\n    return Math.floor(Math.random() * (max - min + 1)) + min;\n}\n\n// Random data arrays\nconst firstNames = ['João', 'Maria', 'Pedro', 'Ana', 'Carlos', 'Fernanda', 'Lucas', 'Juliana', 'Rafael', 'Camila'];\nconst lastNames = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes'];\nconst streets = ['Rua das Flores', 'Avenida Brasil', 'Rua São Paulo', 'Avenida Paulista', 'Rua do Comércio', 'Avenida Central', 'Rua da Paz', 'Rua Independência', 'Avenida das Nações', 'Rua Liberdade'];\nconst neighborhoods = ['Centro', 'Jardim América', 'Vila Nova', 'Bela Vista', 'Santa Cruz', 'Boa Viagem', 'Copacabana', 'Moema', 'Pinheiros', 'Botafogo'];\nconst cities = ['São Paulo', 'Rio de Janeiro', 'Belo Horizonte', 'Salvador', 'Porto Alegre', 'Curitiba', 'Recife', 'Fortaleza', 'Brasília', 'Manaus'];\nconst states = ['SP', 'RJ', 'MG', 'BA', 'RS', 'PR', 'SC', 'GO', 'PE', 'CE', 'PA', 'MA', 'AM', 'ES', 'PB'];\nconst bankNames = ['Banco do Brasil', 'Itaú', 'Bradesco', 'Santander', 'Caixa Econômica', 'BTG Pactual', 'Safra', 'Nubank', 'Inter', 'C6 Bank'];\nconst accountTypes = ['CORRENTE', 'POUPANCA', 'SALARIO'];\nconst businessLines = ['Tecnologia', 'Financeiro', 'Saúde', 'Educação', 'Varejo', 'Logística', 'Consultoria', 'Indústria', 'Agronegócio', 'Serviços'];\nconst companyTypes = ['Soluções', 'Sistemas', 'Tecnologia', 'Serviços', 'Consultoria', 'Digital', 'Inovação', 'Global', 'Brasil', 'Tech'];\nconst domains = ['empresa', 'negocio', 'comercial', 'corp', 'tech', 'digital', 'solutions', 'services'];\n\n// Generate random values\nconst randomFirstName = randomFromArray(firstNames);\nconst randomLastName = randomFromArray(lastNames);\nconst randomCompanyType = randomFromArray(companyTypes);\n\n// commercial_phone: \"55\" + 11 random digits\nconst commercialPhone = '55' + randomDigits(11);\npm.collectionVariables.set(\"assignor_commercial_phone\", commercialPhone);\n\n// commercial_email: random email\nconst emailUser = randomFirstName.toLowerCase() + randomInt(1, 999);\nconst emailDomain = randomFromArray(domains);\nconst commercialEmail = emailUser + '@' + emailDomain + '.com';\npm.collectionVariables.set(\"assignor_commercial_email\", commercialEmail);\n\n// short_description: random product/service description\nconst shortDescription = randomCompanyType + ' ' + randomFromArray(['Premium', 'Plus', 'Pro', 'Enterprise', 'Basic']);\npm.collectionVariables.set(\"assignor_short_description\", shortDescription);\n\n// zip_code: 5-digit string\nconst zipCode = randomDigits(5);\npm.collectionVariables.set(\"assignor_zip_code\", zipCode);\n\n// address: random street\nconst address = randomFromArray(streets);\npm.collectionVariables.set(\"assignor_address\", address);\n\n// address_number: 1-999\nconst addressNumber = randomInt(1, 999).toString();\npm.collectionVariables.set(\"assignor_address_number\", addressNumber);\n\n// address_neighborhood: random neighborhood\nconst addressNeighborhood = randomFromArray(neighborhoods);\npm.collectionVariables.set(\"assignor_address_neighborhood\", addressNeighborhood);\n\n// address_city: random city\nconst addressCity = randomFromArray(cities);\npm.collectionVariables.set(\"assignor_address_city\", addressCity);\n\n// address_state: random Brazilian state code\nconst addressState = randomFromArray(states);\npm.collectionVariables.set(\"assignor_address_state\", addressState);\n\n// bank_code: 12-char alphanumeric\nconst bankCode = randomAlphanumeric(12);\npm.collectionVariables.set(\"assignor_bank_code\", bankCode);\n\n// bank_agency: 4-digit string\nconst bankAgency = randomDigits(4);\npm.collectionVariables.set(\"assignor_bank_agency\", bankAgency);\n\n// bank_name: random bank name\nconst bankName = randomFromArray(bankNames);\npm.collectionVariables.set(\"assignor_bank_name\", bankName);\n\n// bank_account: 5-digit string\nconst bankAccount = randomDigits(5);\npm.collectionVariables.set(\"assignor_bank_account\", bankAccount);\n\n// account_type: random from list\nconst accountType = randomFromArray(accountTypes);\npm.collectionVariables.set(\"assignor_account_type\", accountType);\n\n// fantasy_name: random company fantasy name\nconst fantasyName = randomFirstName + ' ' + randomCompanyType;\npm.collectionVariables.set(\"assignor_fantasy_name\", fantasyName);\n\n// line_of_business: random business line\nconst lineOfBusiness = randomFromArray(businessLines);\npm.collectionVariables.set(\"assignor_line_of_business\", lineOfBusiness);\n\n// corporate_name: random corporate name\nconst corporateName = randomLastName + ' ' + randomCompanyType + ' LTDA';\npm.collectionVariables.set(\"assignor_corporate_name\", corporateName);\n\n// corporate_document: 11-digit numeric string (CPF-like)\nconst corporateDocument = randomDigits(11);\npm.collectionVariables.set(\"assignor_corporate_document\", corporateDocument);",
+                  "postResponseScript": "pm.collectionVariables.set(\"lastCedenteCreated\", pm.response.json().assignor_uuid);\r\n"
+                }
+              },
+              {
+                "id": "pr0ahx9ph",
+                "type": "request",
+                "name": "Leer datos de un cedente",
+                "config": {
+                  "method": "GET",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/assignors/{{lastCedenteCreated}}",
+                  "insecure": false,
+                  "body": "",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              },
+              {
+                "id": "3jqtwb9vf",
+                "type": "request",
+                "name": "Actualiza datos de un cedente",
+                "config": {
+                  "method": "PATCH",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/assignors/{{lastCedenteCreated}}",
+                  "insecure": false,
+                  "body": "{\n    \"password\":\"cm\",\n    \"commercial_phone\":\"{{assignor_commercial_phone}}\",\n    \"commercial_email\":\"{{assignor_commercial_email}}\",\n    \"short_description\":\"{{assignor_short_description}}\",\n    \"zip_code\":\"{{assignor_zip_code}}\",\n    \"address\":\"{{assignor_address}}\",\n    \"address_number\":\"{{assignor_address_number}}\",\n    \"address_neighborhood\":\"{{assignor_address_neighborhood}}\",\n    \"address_city\":\"{{assignor_address_city}}\",\n    \"address_state\":\"{{assignor_address_state}}\",\n    \"bank_code\":\"{{assignor_bank_code}}\",\n    \"bank_agency\":\"{{assignor_bank_agency}}\",\n    \"bank_name\":\"{{assignor_bank_name}}\",\n    \"bank_account\":\"{{assignor_bank_account}}\",\n    \"fantasy_name\":\"CMSW\",\n    \"line_of_business\":\"Software\",\n    \"status\":\"ACTIVO\",\n    \"corporate_name\":\"C&M Software\",\n    \"corporate_document\":\"{{assignor_corporate_document}}\",\n    \"key\":\"teste@cmsw.com\",\n    \"key_type\":\"E\",\n    \"uuid\":\"{{lastCedenteCreated}}\"\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              },
+              {
+                "id": "6q44ukurs",
+                "type": "request",
+                "name": "Eliminar cedente",
+                "config": {
+                  "method": "DELETE",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/assignors/{{lastCedenteCreated}}",
+                  "insecure": false,
+                  "body": "",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              }
+            ]
+          },
+          {
+            "id": "zutfgzvhj",
+            "type": "folder",
+            "name": "Cartera",
+            "children": [
+              {
+                "id": "3cexevb83",
+                "type": "request",
+                "name": "Creación de una nueva cartera de cobro",
+                "config": {
+                  "method": "POST",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/wallets/",
+                  "insecure": false,
+                  "body": "{\r\n  \"active_wallets\": 0,\r\n  \"wallet_types\": {\r\n    \"simple\": {\r\n      \"active\": true,\r\n      \"key\": \"58596321078\",\r\n      \"key_type\": \"NRIC\"\r\n    },\r\n    \"given\": {\r\n      \"active\": true,\r\n      \"key\": \"testess@cmsw.com\",\r\n      \"key_type\": \"E\"\r\n    },\r\n    \"consigned\": {\r\n      \"active\": true,\r\n      \"key\": \"3569872368\",\r\n      \"key_type\": \"M\"\r\n    },\r\n    \"pledged\": {\r\n      \"active\": true,\r\n      \"key\": \"1078\",\r\n      \"key_type\": \"B\"\r\n    },\r\n    \"installments\": {\r\n      \"active\": true,\r\n      \"key\": \"MiNeggocioXYZ124\",\r\n      \"key_type\": \"O\"\r\n    }\r\n  },\r\n  \"wallet_name\": \"teste\",\r\n  \"is_temp\": false,\r\n  \"assignor_uuid\": \"{{lastCedenteCreated}}\",\r\n  \"is_deleted\": false\r\n  //\"nura\": \"string\"\r\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": "// Store the main cartera UUID\npm.collectionVariables.set(\"lastCarteraCreated\", pm.response.json().uuid);\n\n// Extract and store wallet keys from response\nconst responseData = pm.response.json();\nconst walletTypes = responseData.wallet_types;\n\n"
+                }
+              },
+              {
+                "id": "ukoak7468",
+                "type": "request",
+                "name": "Creación de una nueva cartera de cobro Copy",
+                "config": {
+                  "method": "POST",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/wallets/",
+                  "insecure": false,
+                  "body": "{\r\n  \"assignor_uuid\": \"{{lastCedenteCreated}}\",\r\n  \"wallet_name\": \"testee\",\r\n  \"wallet_types\": {\r\n    \"simple\": {\r\n      \"active\": true,\r\n      \"key\": \"55696371078\",\r\n      \"key_type\": \"NRIC\"\r\n    },\r\n    \"given\": {\r\n      \"active\": true,\r\n      \"key\": \"testeeees@cmsw.com\",\r\n      \"key_type\": \"E\"\r\n    },\r\n    \"consigned\": {\r\n      \"active\": true,\r\n      \"key\": \"3536872368\",\r\n      \"key_type\": \"M\"\r\n    },\r\n    \"pledged\": {\r\n      \"active\": true,\r\n      \"key\": \"1708\",\r\n      \"key_type\": \"B\"\r\n    },\r\n    \"installments\": {\r\n      \"active\": true,\r\n      \"key\": \"MiNeggociooXYZ123\",\r\n      \"key_type\": \"O\"\r\n    }\r\n  },\r\n  \"wallet_external_id\": \"1118\"\r\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": "// Store the main cartera UUID\npm.collectionVariables.set(\"lastCarteraCreated\", pm.response.json().uuid);\n\n// Extract and store wallet keys from response\nconst responseData = pm.response.json();\nconst walletTypes = responseData.wallet_types;\n\n"
+                }
+              },
+              {
+                "id": "r7miaq3iy",
+                "type": "request",
+                "name": "Leer datos de una cartera",
+                "config": {
+                  "method": "GET",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/wallets/{{lastCarteraCreated}}",
+                  "insecure": false,
+                  "body": "",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              },
+              {
+                "id": "iuttgsfyi",
+                "type": "request",
+                "name": "Actualiza datos de una cartera de cobro",
+                "config": {
+                  "method": "PATCH",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/wallets/{{lastCarteraCreated}}",
+                  "insecure": false,
+                  "body": "{\r\n  \"active_wallets\": 0,\r\n  \"wallet_types\": {\r\n    \"simple\": {\r\n      \"active\": true,\r\n      \"key\": \"{{wallet_simple_key}}\"\r\n    },\r\n    \"given\": {\r\n      \"active\": true,\r\n      \"key\": \"string\"\r\n    },\r\n    \"consigned\": {\r\n      \"active\": true,\r\n      \"key\": \"string\"\r\n    },\r\n    \"pledged\": {\r\n      \"active\": true,\r\n      \"key\": \"string\"\r\n    },\r\n    \"installments\": {\r\n      \"active\": true,\r\n      \"key\": \"string\"\r\n    }\r\n  },\r\n  \"wallet_name\": \"string\",\r\n  \"is_temp\": false\r\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              },
+              {
+                "id": "1yyu3ockb",
+                "type": "request",
+                "name": "Eliminar cartera de cobro",
+                "config": {
+                  "method": "DELETE",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/wallets/{{lastCarteraCreated}}",
+                  "insecure": false,
+                  "body": "",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              }
+            ]
+          },
+          {
+            "id": "ifw6uhyty",
+            "type": "folder",
+            "name": "Cuenta de Recaudo",
+            "children": [
+              {
+                "id": "lk20r7r65",
+                "type": "request",
+                "name": "Para creación de un nuevo recaudo",
+                "config": {
+                  "method": "POST",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/contracts",
+                  "insecure": false,
+                  "body": "{\r\n  \"avc_id\": \"{{avc}}\",\r\n  \"assignor_uuid\": \"{{lastCedenteCreated}}\",\r\n  \"wallet_nura\": \"{{wallet}}\",\r\n  \"payer\": {\r\n    \"bank_code\": \"\",\r\n    //\"bank_agency\": \"\",\r\n    //\"bank_account\": \"\",\r\n    \"document\": \"78523698577\",\r\n    \"full_name\": \"Teste\"\r\n  },\r\n  \"due_date\": \"2025-10-07\",\r\n  \"billing_amount\": 0,\r\n  \"billing_currency\": \"COP\",\r\n  \"request_expiration_date\": \"2025-10-08\",\r\n  //\"description\": \"\",\r\n  \"qr_code_channel\": \"ATM\",\r\n  \"iva_information_base\": \"00.01\",\r\n  \"iva_information_condition\": \"2\",\r\n  \"iva_information_percentage\": \"00.01\",\r\n  //\"inc_information_condition\": \"\",\r\n  //\"inc_information_percentage\": \"\",\r\n  //\"account_information_origin_account\": \"\",\r\n  //\"transfer_product_type\": \"\",\r\n  //\"discount_application\": {\r\n    //\"indicator\": \"\",\r\n    //\"amount\": \"\",\r\n    //\"iva_discount_value\": \"\",\r\n    //\"percent\": \"\",\r\n    //\"rate\": \"\",\r\n   // \"consultation\": \"\"\r\n  //},\r\n  \"additional_merchant_information_terminal_label\": \"Vendedor_Teste\",\r\n  \"additional_merchant_information_transaction_purpose\": \"2\",\r\n  \"transaction_amount\": \"00.01\",\r\n  \"tip_information\": {\r\n   // \"indicator\": \"\",\r\n    //\"value\": \"\",\r\n    //\"percentage\": \"\"\r\n  }\r\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "// Gera um UUID versão 4\r\nconst uuid = require('uuid');\r\nconst newUuid = uuid.v4();\r\n\r\n// Define a variável de coleção \"myNewUUID\" com o UUID gerado\r\npm.collectionVariables.set(\"wallet\", newUuid);\r\n\r\n// Função para gerar um caractere alfanumérico aleatório (0-9 e A-Z)\r\nfunction randomAlphaNumericChar() {\r\n    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';\r\n    return chars.charAt(Math.floor(Math.random() * chars.length));\r\n}\r\n\r\n// O formato da string que você deseja, usando 'X' como placeholder para cada caractere aleatório\r\nconst patternFormat = 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX';\r\n\r\nlet newAvc = '';\r\n\r\n// Itera sobre o formato e substitui o 'X' por um caractere alfanumérico aleatório\r\nfor (let i = 0; i < patternFormat.length; i++) {\r\n    const char = patternFormat[i];\r\n    \r\n    if (char === 'X') {\r\n        newAvc += randomAlphaNumericChar();\r\n    } else {\r\n        // Mantém os caracteres fixos (o hífen)\r\n        newAvc += char;\r\n    }\r\n}\r\n\r\n// Define a variável de coleção \"wallet\" com a string aleatória gerada\r\npm.collectionVariables.set(\"avc\", newAvc);",
+                  "postResponseScript": "pm.collectionVariables.set(\"lastCobroCreated\", pm.response.json().uuid);"
+                }
+              },
+              {
+                "id": "tdqq2k87v",
+                "type": "request",
+                "name": "Para creación de un nuevo recaudo Copy",
+                "config": {
+                  "method": "POST",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/contracts",
+                  "insecure": false,
+                  "body": "{\r\n  \"invoice_external_id\": \"{{avc}}\",\r\n  \"assignor_uuid\": \"{{lastCedenteCreated}}\",\r\n  \"wallet_uuid\": \"{{wallet}}\",\r\n  //\"wallet_type\": \"simple\",\r\n  \"payer\": {\r\n    \"bank_code\": \"0010\",\r\n    \"bank_agency\": \"000058\",\r\n    \"bank_account\": \"52556\",\r\n    \"document\": \"3524885454\",\r\n    \"full_name\": \"Teste\"\r\n  },\r\n  //\"due_date\": \"2019-08-24T14:15:22Z\",\r\n  \"billing_amount\": 10,\r\n  \"billing_currency\": \"COP\",\r\n  \"request_expiration_date\": \"2019-08-24T14:15:22Z\",\r\n  \"description\": \"string\",\r\n  \"qr_code_channel\": \"string\",\r\n  \"iva_information\": {\r\n    \"base\": \"string\",\r\n    \"condition\": \"01\",\r\n    \"percentage\": \"00.01\"\r\n  },\r\n  \"inc_information\": {\r\n    \"condition\": \"01\",\r\n    \"percentage\": \"00.01\"\r\n  },\r\n  \"account_information_origin_account\": \"string\",\r\n  \"transfer_product_type\": \"01\",\r\n  \"discount_application\": {\r\n    \"discount_indicator\": \"string\",\r\n    \"discount_amount\": \"string\",\r\n    \"iva_discount_value\": \"string\",\r\n    \"discount_percent\": \"string\",\r\n    \"discount_rate\": \"string\",\r\n    \"discount_consultation\": \"01\"\r\n  },\r\n  \"merchant_category_code\": \"string\",\r\n  \"additional_merchant_information\": {\r\n    \"terminal_label\": \"string\",\r\n    \"transaction_porpose\": \"00\"\r\n  },\r\n  \"transaction_amount\": \"00.01\",\r\n  \"tip_information\": {\r\n    \"tip_indicator\": \"string\",\r\n    \"tip_value\": \"string\",\r\n    \"tip_percentage\": \"string\"\r\n  },\r\n  \"qr_type\": \"string\"\r\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "// Gera um UUID versão 4\r\nconst uuid = require('uuid');\r\nconst newUuid = uuid.v4();\r\n\r\n// Define a variável de coleção \"myNewUUID\" com o UUID gerado\r\npm.collectionVariables.set(\"wallet\", newUuid);\r\n\r\n// Função para gerar um caractere alfanumérico aleatório (0-9 e A-Z)\r\nfunction randomAlphaNumericChar() {\r\n    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';\r\n    return chars.charAt(Math.floor(Math.random() * chars.length));\r\n}\r\n\r\n// O formato da string que você deseja, usando 'X' como placeholder para cada caractere aleatório\r\nconst patternFormat = 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX';\r\n\r\nlet newAvc = '';\r\n\r\n// Itera sobre o formato e substitui o 'X' por um caractere alfanumérico aleatório\r\nfor (let i = 0; i < patternFormat.length; i++) {\r\n    const char = patternFormat[i];\r\n    \r\n    if (char === 'X') {\r\n        newAvc += randomAlphaNumericChar();\r\n    } else {\r\n        // Mantém os caracteres fixos (o hífen)\r\n        newAvc += char;\r\n    }\r\n}\r\n\r\n// Define a variável de coleção \"wallet\" com a string aleatória gerada\r\npm.collectionVariables.set(\"avc\", newAvc);",
+                  "postResponseScript": "pm.collectionVariables.set(\"lastCobroCreated\", pm.response.json().uuid);"
+                }
+              },
+              {
+                "id": "cfvxibcxu",
+                "type": "request",
+                "name": "Leer todos los cobros",
+                "config": {
+                  "method": "GET",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/contracts",
+                  "insecure": false,
+                  "body": "",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              },
+              {
+                "id": "gi3mb0b9j",
+                "type": "request",
+                "name": "Leer datos de un contrato de cobro",
+                "config": {
+                  "method": "GET",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/contracts/8928fb75-c54d-41f3-9689-7fcd77db2d04",
+                  "insecure": false,
+                  "body": "",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              },
+              {
+                "id": "7lcrx0y0h",
+                "type": "request",
+                "name": "Actualizar datos de un contrato de cobro",
+                "config": {
+                  "method": "PATCH",
+                  "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/hub/contracts/8928fb75-c54d-41f3-9689-7fcd77db2d04",
+                  "insecure": false,
+                  "body": "{\r\n  \"message_flow\": \"FLOW_REG_CONTRACT_V1\",\r\n  \"message_type\": \"REQ\",\r\n  \"mandate_id\": \"COL_SERV_20251007_987654\",\r\n  \"mandate_request_id\": \"REQ_BRB_20251007_621F7B9A\"\r\n}",
+                  "headers": {},
+                  "durationValue": 5,
+                  "durationUnit": "minutes",
+                  "rateValue": 30,
+                  "rateUnit": "second",
+                  "preRequestScript": "",
+                  "postResponseScript": ""
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "xdspewjhk",
+    "type": "folder",
+    "name": "Histórico",
+    "children": [
+      {
+        "id": "2wz3zx46c",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 19:01:51)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "47udy10n4",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:52:12)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "rdxasid98",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:46:15)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "354yglarv",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:41:39)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "llw5t5nu5",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:37:33)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "2gpab0bmy",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:34:22)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "b9p7agca7",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:32:11)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "n7fdj253b",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:31:24)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "mvb8unhwj",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:31:20)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "9usccxq2b",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:30:56)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "0yclftd3j",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:28:47)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "6zz5066h2",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 18:02:43)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": false
+        }
+      },
+      {
+        "id": "8zreofvt2",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 17:55:38)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": "",
+          "followRedirects": true
+        }
+      },
+      {
+        "id": "vx5owocuu",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 17:31:24)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": ""
+        }
+      },
+      {
+        "id": "cy0miitfs",
+        "type": "request",
+        "name": "POST auth (16/07/2026, 17:30:53)",
+        "config": {
+          "method": "POST",
+          "url": "https://{{instituicao}}-corner-invoice-stg-col.cmsw.com/api/baas/auth",
+          "insecure": false,
+          "body": "{\n    \"refresh_token\": \"\",\n    \"username\": \"{{corner_usuario}}\",\n    \"password\": \"{{corner_senha}}\"\n}\n",
+          "headers": {},
+          "durationValue": 5,
+          "durationUnit": "minutes",
+          "rateValue": 30,
+          "rateUnit": "second",
+          "preRequestScript": "",
+          "postResponseScript": "pm.collectionVariables.set(\"invoiceBearerAuth\", pm.response.json().jwt.access_token);\n\n ",
+          "authType": "none",
+          "authBearerToken": "",
+          "authBasicUser": "",
+          "authBasicPass": "123456",
+          "mockEnabled": false,
+          "mockStatus": "200",
+          "mockBody": ""
+        }
+      }
+    ]
+  }
+]

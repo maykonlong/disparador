@@ -1,0 +1,22 @@
+{
+  "globals": {},
+  "environments": [
+    {
+      "name": "Bogota",
+      "vars": {
+        "instituicao": {
+          "value": "bancodebogota",
+          "type": "default"
+        },
+        "corner_usuario": {
+          "value": "integracion",
+          "type": "default"
+        },
+        "corner_senha": {
+          "value": "cm",
+          "type": "default"
+        }
+      }
+    }
+  ]
+}
